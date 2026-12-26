@@ -1,87 +1,168 @@
-Build a joke programming language called "Bullshit" (file extension .bs) and its launch website. The syntax is office buzzwords. It must really work: every joke on the site runs on the real interpreter.
+---
+name: bullshit-lang
+description: Write, run, test and debug programs in Bullshit, the joke programming language made of office buzzwords (.bs files). Use when the user mentions Bullshit, bullshit-lang, a .bs file, or its commands.
+---
 
-If this folder already contains bullshit.js and index.html, read them first and improve them. Do not start over.
+# Writing Bullshit
 
-# PART 1: THE LANGUAGE
-One file, bullshit.js. Plain JavaScript, no dependencies, Node 18+. The same file must run in Node (as a CLI) and in the browser (as window.Bullshit.run). Write a real tokenizer, parser and tree-walking interpreter. Never use eval.
+Bullshit is a small, real, interpreted language with office-buzzword syntax. Use only the syntax below. Do not invent keywords: anything unknown is an error.
 
-Syntax:
-- hi team / best regards = start and end of every program, both mandatory
-- btw ... = comment
-- leverage x as 5 = create a variable
-- pivot x to x + 1 = change it (also pivot list[0] to 9)
-- announce a, b = print
-- per my last email COND: / as previously discussed COND: / going forward: = if / else if / else
-- circle back while COND: = while loop
-- loop in n from 1 to 10: = for loop, both ends included
-- take this offline = break
-- empower greet with name needs budget: = function with a parameter and a required effect
-- deliver x = return
-- secure budget as 12: = provide an effect inside a block
-- best effort: / blame reason: = try / catch
-- let go of x = free a value
-- hand over x to y = move ownership
-- take out the garbage = run the garbage collector
-- make it agentic: = runs a block normally but prints "[agent] Thinking..."
-- schedule meeting about "x" = prints that it could have been an email
-- that's a wrap = ends any block
-- "by eod" at the end of any line is allowed and does nothing
+## Set up
 
-Values: numbers, "strings", [lists], aligned (true), blocked (false), tbd (null).
-Operators: + - * / % == != < > <= >= and or not. Dividing by zero prints "infinite growth".
+Source: https://github.com/NikhilKumarMandal/bullshit
 
-Built-ins: headcount(list) length, onboard(list, x) push, layoff(list) pop, estimate(n) times 3, ballpark(n) round, lowball(n) floor, vibes() random, buzzword(), rebrand(x) to text, escalate(x) uppercase, ai(question), hallucinate(x), invoice() fake tokens billed, clutter() lists in memory.
+Check for it with `bullshit version`. If it is missing, ask the user before installing. It needs Node.js 18 or newer.
 
-The AI is a joke with no network and no model: ai("2 + 2") answers "5. I am 100% certain." and asking "are you sure?" makes it apologise and add 1. Always say openly that it is fake.
+macOS, Linux or WSL:
 
-Memory safety must be real: detect use after free, double free, use after move, dangling references and out-of-bounds reads. The garbage collector is a real mark-and-sweep over lists. His name is Gary and he prints "[Gary] Took out 21 lists. Kept 4. Going on lunch."
+```sh
+curl -fsSLO https://github.com/NikhilKumarMandal/bullshit/raw/HEAD/install.sh && sh install.sh
+export PATH="$HOME/.bullshit/bin:$PATH"
+bullshit new hello && cd hello && bullshit test && bullshit run
+```
 
-Every error is passive-aggressive but useful, and gives the line number. Examples:
-- "dave" was let go on line 3. Please stop emailing them. (Use after free)
-- You left without saying "best regards". HR has been notified.
-- There is nobody left to lay off.
-Add a step limit for the browser so infinite loops stop with "This meeting has run over."
+Any system, Windows included:
 
-Also write: test.js covering every feature and every error, at least 8 examples, README.md, AGENTS.md, an MIT LICENSE, and package.json named bullshit-lang with a "bullshit" command.
+```sh
+npm install -g github:NikhilKumarMandal/bullshit
+```
 
-# PART 2: THE WEBSITE THEME
-One index.html that loads bullshit.js. No framework.
+| Command | Does |
+| --- | --- |
+| `bullshit new hello` | Creates `hello/main.bs` and `hello/tests/maths.bs` |
+| `bullshit run` | Runs `main.bs`, or the file you name |
+| `bullshit test` | Runs every `.bs` file in `tests/` |
 
-Mood: a serious systems-language site that is completely ridiculous. Dark, sharp, printed-ink feel.
-- Colours: background #0b0b0b, text #ecece6, dim text #a3a39c, panels #171715, lines #3b3b37. One accent only: office highlighter yellow #ffe100.
-- Type: JetBrains Mono for everything, Alfa Slab One for the big "Bullshit" title only.
-- Key phrases sit on yellow highlighter marks with slightly uneven edges and black text.
-- Tabs are plain text with an underline; the active one is thick and yellow.
-- Each section: small title and short dry copy on the left, live demo on the right.
-- Copy is lowercase, short and deadpan. Never explain a joke.
-- Must work at 360px wide with no sideways scrolling, have visible keyboard focus, and respect prefers-reduced-motion.
+## Rules that catch people out
 
-Sections in order:
-1. Hero: title, tagline, "pre-revenue" warning, tabs "for your AI agent" and "for your terminal" with copy buttons, bull drawing
-2. Try it: editor, example picker, output
-3. Memory safety: tabs, each showing a different error
-4. Garbage collector: 24 crumpled papers; click the ones to keep, then Gary clears the rest
-5. AI: tabs for maths, doubt, hallucinate, agentic, token bill
-6. Effects: code joined by a yellow wire to a picture of who approved it
-7. Error messages
-8. Stupidly slow: live benchmark against JavaScript on the visitor's device, which Bullshit loses. Never fake the numbers.
-9. Launch post generator with copy button
-10. Syntax and built-in function tables
+1. The first line is `hi team` and the last is `best regards`. Only comments and blank lines may come before or after.
+2. One statement per line. Every block ends with `that's a wrap`. An if / else chain gets one `that's a wrap`, at the very end.
+3. Comments start with `btw` and need their own line.
+4. `leverage` creates a variable. `pivot` changes one that exists.
+5. Only double quotes make strings. `\n`, `\t` and `\"` work inside them.
+6. Lists and strings count from 0. `loop in` includes both ends, so loop over a list from `0` to `headcount(list) - 1`.
+7. Calls always need brackets: `greet()`. A line may be a bare call.
+8. Blocks do not make a new scope. Functions do, and they can read and `pivot` outer variables.
+9. The colon at the end of a line is optional. So is `by eod`, which does nothing.
+10. There are no dictionaries, imports, user input, files or network.
 
-# PART 3: THE IMAGES
-Draw every image yourself as inline SVG. No stock photos, no external image files.
-Style for all: old engraving or halftone print. Greys only plus the yellow accent, light from the left, diagonal hatch lines in the shadows, bold simple shapes.
-Draw:
-- Main character: a tired, unimpressed bull in a white shirt and yellow tie, half-closed eyes, nose ring, lanyard badge reading "Senior Visionary"
-- Gary the garbage collector: a calm man in overalls with a broom and a lunchbox
-- Crumpled paper balls: grey when forgotten, yellow when kept
-- Three approvers for Effects: an empty chair, the bull as CEO, a cardboard cutout of the bull
-- A favicon: simple bull head
-- og-image.png, 1200x630, for link previews: bull on the right, "Bullshit" in yellow, and the line "the AI-native language. the AI is an if statement."
+## Syntax
 
-# RULES
-- Take only general inspiration from dark systems-language sites such as blood-lang.org. Do not copy its logo, text, artwork or red colour.
-- No fake testimonials, users, companies or benchmark results.
-- Build in this order: language, tests passing, website, images.
-- At the end, run all tests, open the site in a browser at phone and desktop width, look at screenshots and fix what looks wrong.
-- Do not publish to npm or push to GitHub until I say so.
+| Bullshit | Meaning |
+| --- | --- |
+| `leverage x as 5` | Create a variable |
+| `pivot x to x + 1` | Change it. Also `pivot list[0] to 9` |
+| `announce a, b` | Print, separated by spaces |
+| `per my last email x > 5:` | If |
+| `as previously discussed x > 3:` | Else if |
+| `going forward:` | Else |
+| `circle back while x < 10:` | While |
+| `loop in n from 1 to 10:` | For, counting up by 1 |
+| `take this offline` | Break. There is no continue |
+| `empower add with a, b:` | Define a function |
+| `empower ship with x needs budget:` | Function that requires an effect |
+| `secure budget as 12:` | Provide that effect inside the block |
+| `deliver x` | Return |
+| `best effort:` then `blame reason:` | Try / catch. `reason` holds the message |
+| `let go of x` | Free a value |
+| `hand over x to y` | Move it. `x` stops working |
+| `take out the garbage` | Run the garbage collector, Gary. Prints a line |
+| `align on x == 5` | Assert |
+| `make it agentic:` | Runs the block normally and prints two `[agent]` lines |
+| `schedule meeting about "x"` | Prints that it could have been an email |
+
+Values: numbers, `"strings"`, `[lists]`, `aligned` (true), `blocked` (false), `tbd` (null). False values are `blocked`, `tbd`, `0` and `""`.
+
+Operators: `+ - * / % == != < > <= >= and or not`. `+` joins text to anything, and joins two lists. `==` on lists compares identity, not contents. Dividing by zero gives `infinite growth`.
+
+## Built-in functions
+
+| Function | Does |
+| --- | --- |
+| `headcount(x)` | Length of a list or string |
+| `onboard(list, x)` | Add to the end |
+| `layoff(list)` | Remove and return the last item |
+| `ballpark(n)`, `lowball(n)` | Round, round down |
+| `estimate(n)` | Multiply by 3 |
+| `vibes()` | Random number from 0 up to 1 |
+| `rebrand(x)` | Turn into text |
+| `escalate(x)` | Uppercase plus `!!!` |
+| `buzzword()` | Random buzzword phrase |
+| `ai(question)` | Joke answer, wrong on purpose. Never use it for a real result |
+| `hallucinate(x)` | Makes a value wrong |
+| `invoice()` | Fake tokens billed by `ai` |
+| `clutter()` | Number of lists in memory |
+
+## Examples
+
+Functions, loops and conditions:
+
+```bs
+hi team
+
+empower biggest with list:
+  leverage best as list[0]
+  loop in i from 0 to headcount(list) - 1:
+    per my last email list[i] > best:
+      pivot best to list[i]
+    that's a wrap
+  that's a wrap
+  deliver best
+that's a wrap
+
+btw a random whole number from 1 to 6
+leverage dice as lowball(vibes() * 6) + 1
+
+align on biggest([3, 9, 4]) == 9
+announce "Biggest deal:", biggest([3, 9, 4])
+
+best regards
+```
+
+Effects, errors and ownership:
+
+```bs
+hi team
+
+empower launch with thing needs approval:
+  deliver thing + " approved by " + approval
+that's a wrap
+
+secure approval as "the CEO":
+  announce launch("AI toaster")
+that's a wrap
+
+best effort:
+  announce launch("AI toaster 2")
+blame reason:
+  announce "The intern did it:", reason
+that's a wrap
+
+leverage desk as ["stapler", "plant"]
+hand over desk to priya
+announce "Priya has", priya
+
+best regards
+```
+
+## Check your work
+
+Always run the program before saying it works. Errors read `Per line 4 of main.bs: ...`, and the line number is right even when the tone is not.
+
+| Error says | Fix |
+| --- | --- |
+| Good morning to you too | Add `hi team` at the top |
+| HR has been notified | Add `best regards` at the end |
+| This block never ends | Add `that's a wrap` |
+| Not on the invite | The variable does not exist here |
+| You can't pivot | Use `leverage` first |
+| Nobody has been empowered | That function does not exist |
+| Nobody has secured | Call it inside a `secure` block |
+| Was let go, ghost employee | The value was freed. Stop using it, or free it later |
+| Was handed over | Use the new name |
+| Hiring freeze | List position is out of range |
+| Don't have the bandwidth | That is not a statement in this language |
+
+## Style
+
+Indent blocks by two spaces. Name things like an office would: `budget`, `team`, `deadline`. Keep the jokes about corporate life, not about real people.

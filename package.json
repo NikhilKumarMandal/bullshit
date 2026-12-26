@@ -1,0 +1,17 @@
+{
+  "name": "bullshit",
+  "version": "0.1.0",
+  "description": "Bullshit: an interpreted joke programming language made of office buzzwords.",
+  "bin": {
+    "bullshit": "./bin/bullshit.js"
+  },
+  "main": "lib/run.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NikhilKumarMandal/bullshit.git"
+  }
+}
